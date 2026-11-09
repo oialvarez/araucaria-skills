@@ -45,6 +45,8 @@ When any source conflicts with another, **never silently adopt one over the othe
 
 Standalone. Load on demand; nothing chains into or out of it.
 
+> **Repository Convention Precedence**: When the active repository has a `CLAUDE.md` or `AGENTS.md` (including stack-specific files), its architecture rules, stack versions, and verification tools override generic defaults in this skill. When verifying behavior in a sibling repository, always run `git fetch origin --prune` in that repo first and read from `origin/master` (or its active integration branch), never from a stale local branch.
+
 ---
 
 ## Work Type Variants
