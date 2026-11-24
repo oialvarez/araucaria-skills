@@ -147,7 +147,8 @@ task touches their domain. Never create `.agents/skills/` in a repo.
 ## Universal Rules
 
 - **Never push directly to `master` or `main`** — use feature branches + PRs always (branch from the integration branch the overlay names, if any)
-- **Commit & push flow**: Always follow `commit-message` (`<JIRA-KEY>: <Imperative summary>`, `Problem:` paragraph, `Solution:` bullets, `Jira ticket:` URL, one commit per story via amend, hooks off so Prettier never reformats existing files; offer push only; `gh` is fine for PRs, CI runs and `gh workflow run`, but never to create a PR)
+- **Commit & push flow**: Always follow `commit-message` (`<JIRA-KEY>: <Imperative summary>`, `Problem:` paragraph, `Solution:` bullets, `Jira ticket:` URL, one commit per story via amend, hooks off so Prettier never reformats existing files; offer push only; `gh` is fine for PRs, CI runs and `gh workflow run`; create a PR with `gh pr create` only when asked, with the commit text as the body)
+- **Auto-fix on every PR**: in the Claude Code desktop app, right after creating a PR (or when a session gets bound to one you opened), turn on Auto-fix for it (`ccd_pr` `set_monitor`, `auto_fix` + `address_comments`) without asking. Fixes are amended into the story's single commit and pushed with `--force-with-lease`
 - **Test coverage**: 90% minimum on all new code
 - **Never commit agent internals** to project repos: `.agents/`, `.claude/`, `.gemini/`, or `SKILL.md` files
   (the harness repo `araucaria-skills` is the one place they are versioned)

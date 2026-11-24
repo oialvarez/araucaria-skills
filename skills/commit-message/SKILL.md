@@ -38,7 +38,7 @@ Then the `Co-Authored-By` trailer the harness requires, after the Jira line.
   its permissions or `chmod`.
 - One commit per story: amend, then `git push --force-with-lease=<branch>:<old sha>`. Push only
   when the user asks. Stage only your files, never `.agents/`, `.claude/`, `.gemini/` or `SKILL.md`.
-- `gh` is fine for PRs, CI runs and `gh workflow run CI --ref <branch>`, never to create a PR.
+- `gh` is fine for PRs, CI runs and `gh workflow run CI --ref <branch>`. Create a PR with `gh pr create` only when the user asks, with the commit title and body as the PR title and body.
 
 ## Rules
 
