@@ -276,6 +276,27 @@ Use these tags to categorize feedback:
 3. **Security** — Endpoint protection, input validation, SQL injection prevention
 4. **Simplicity** — Is there a simpler way to achieve the same result?
 
+### Check Findings Against the Requirements
+
+Run this on every finding before it goes in the report. Read the ticket and its parent first:
+Acceptance Criteria, Technical details, Dependencies and Assumptions.
+
+1. **Name the requirement.** A correctness finding cites the AC or technical-detail line it breaks.
+   If it breaks none, it is a `[SUGGESTION]` at most, never `[IMPORTANT]` or `[CRITICAL]`.
+2. **Confirm the input can happen.** A finding that depends on what another service sends
+   ("if upstream sends X") is checked at the producer: fetch the sibling repo and read its integration
+   branch on origin. If the producer never sends X, drop the finding or keep it as a `[SUGGESTION]`
+   with the producer's `file:line`. If you cannot find the producer, label the finding UNVERIFIED.
+3. **Respect the ticket's scope.** When Dependencies or another ticket owns the item (wording deferred
+   to a follow-up, a platform entry added later), report it as out of scope with that ticket key, not as
+   a fix for this diff.
+4. **Keep delivery apart from code.** Release order and merge gating (a change that must wait for a
+   client release) go to the author in chat. They are not code findings.
+
+From a real review: a finding said a row could be counted in two buckets if upstream sent a regular
+priority. The AC said it must never be. The producer always sends a dedicated priority, so the AC already
+held and no change was needed. Checking the producer first would have kept it out of the report.
+
 ### State Guards and Races
 
 From a real review where each of these let a request get stranded. Check them on any
@@ -296,6 +317,7 @@ diff that adds a conditional write (`UPDATE ... WHERE status IN ...`) or a "skip
 
 ### Review Checklist
 
+- [ ] Every finding names the AC it breaks, and any input it depends on was confirmed at the producer (Check Findings Against the Requirements)
 - [ ] AtomicGuard used for concurrent state transitions
 - [ ] Conditional writes handle NULL rows, every writer of the same state was checked, and failure paths that return work to waiting re-dispatch it (State Guards and Races)
 - [ ] Logging is descriptive and uses MDC
