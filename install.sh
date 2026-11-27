@@ -2,8 +2,11 @@
 # Wire this harness into Claude Code and Gemini / Antigravity. Safe to re-run.
 #
 #   ~/.claude/CLAUDE.md, ~/.gemini/GEMINI.md, ~/.gemini/config/GEMINI.md -> AGENTS.md
+#   ~/.gemini/config/hooks.json                                      -> hooks/hooks.json
 #   ~/.gemini/config/skills/<name>                                   -> skills/<name>
-#   ~/.claude/skills, ~/.gemini/antigravity/skills                    -> ~/.gemini/config/skills
+#   ~/.claude/skills, ~/.gemini/antigravity/skills                   -> ~/.gemini/config/skills
+#   ~/.local/bin/{agy-pipe,verify-gate,agy-hook-guard}               -> bin/*.sh
+#   ~/.claude/settings.json                                          <- merged permissions & hooks
 #
 # Existing regular files are moved aside as <file>.bak-<timestamp>; real skill folders
 # with the same name as a portable skill are left alone and reported.
@@ -12,6 +15,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 MERGED="$HOME/.gemini/config/skills"
 OVERLAY="$HOME/.gemini/config/company.md"
+LOCAL_BIN="$HOME/.local/bin"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 link() { # link <source> <target>
@@ -36,6 +40,16 @@ link() { # link <source> <target>
 link "$REPO/AGENTS.md" "$HOME/.claude/CLAUDE.md"
 link "$REPO/AGENTS.md" "$HOME/.gemini/GEMINI.md"
 link "$REPO/AGENTS.md" "$HOME/.gemini/config/GEMINI.md"
+
+# Antigravity lifecycle hooks
+link "$REPO/hooks/hooks.json" "$HOME/.gemini/config/hooks.json"
+
+# Gate & pipeline CLI binaries
+chmod +x "$REPO"/bin/*.sh
+mkdir -p "$LOCAL_BIN"
+link "$REPO/bin/pipeline.sh" "$LOCAL_BIN/agy-pipe"
+link "$REPO/bin/verify-gate.sh" "$LOCAL_BIN/verify-gate"
+link "$REPO/bin/hook-guard.sh" "$LOCAL_BIN/agy-hook-guard"
 
 # Portable skills into the merged folder
 mkdir -p "$MERGED"
@@ -62,7 +76,36 @@ if [ ! -e "$OVERLAY" ]; then
   echo "made  $OVERLAY"
 fi
 
-# Claude settings are copied, not linked: Claude rewrites the file in place
-[ -e "$HOME/.claude/settings.json" ] || { cp "$REPO/claude/settings.json" "$HOME/.claude/settings.json"; echo "copy  ~/.claude/settings.json"; }
+# Merge Claude settings (permissions.allow/deny & hooks) idempotently without wiping local prefs
+CLAUDE_SETTINGS="$HOME/.claude/settings.json"
+if [ ! -e "$CLAUDE_SETTINGS" ]; then
+  cp "$REPO/claude/settings.json" "$CLAUDE_SETTINGS"
+  echo "copy  ~/.claude/settings.json"
+else
+  python3 - "$REPO/claude/settings.json" "$CLAUDE_SETTINGS" <<'PY'
+import json, sys
+src_path, dst_path = sys.argv[1:3]
+with open(src_path, encoding="utf-8") as f:
+    src = json.load(f)
+with open(dst_path, encoding="utf-8") as f:
+    dst = json.load(f)
+
+dst_perms = dst.setdefault("permissions", {})
+for key in ("allow", "deny"):
+    existing = dst_perms.setdefault(key, [])
+    for item in src.get("permissions", {}).get(key, []):
+        if item not in existing:
+            existing.append(item)
+
+dst["hooks"] = src.get("hooks", {})
+if "attribution" in src and "attribution" not in dst:
+    dst["attribution"] = src["attribution"]
+
+with open(dst_path, "w", encoding="utf-8") as f:
+    json.dump(dst, f, indent=2)
+    f.write("\n")
+PY
+  echo "merge ~/.claude/settings.json (permissions & hooks)"
+fi
 
 echo "done"

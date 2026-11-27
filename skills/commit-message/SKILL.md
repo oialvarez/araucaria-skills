@@ -31,6 +31,7 @@ Then the `Co-Authored-By` trailer the harness requires, after the Jira line.
 
 ## Committing
 
+- If `.agents/pipeline/ACTIVE` exists in the repo, run `~/.local/bin/verify-gate commit` first. If it returns `FAIL`, stop and do not commit; after the commit succeeds, run `~/.local/bin/agy-pipe clean`.
 - Keep the diff to the real change. Never run Prettier on existing files.
 - If the repo has `.husky/`, run its coverage gate by hand first (`sh npmw run coverage`, 10-minute
   timeout). If it fails, do not commit; show the failure and fix it.

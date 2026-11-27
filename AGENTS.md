@@ -107,31 +107,36 @@ folder otherwise. Pure Markdown, identical in Claude and Gemini. Load one when t
 > stack-specific files like `src/main/java/CLAUDE.md` and `src/main/webapp/CLAUDE.md`), its stack
 > versions, framework idioms (e.g. Vue 2.6 + Vuex 3 vs Vue 3 + Pinia, JHipster `BadRequestAlertException`,
 > selective `AbstractAuditingEntity`, URL-level security) and commit/formatting rules (`commit-message`)
-> **override** generic template defaults in the `sdlc-*` skills.
+> **override** generic template defaults in the `ref-*` skills.
+
+### Assembly Pipeline Roles (artifact-driven, hard-gated)
+
+When `.agents/pipeline/ACTIVE` exists in a repository, `agy-hook-guard` and `verify-gate` enforce
+strict role isolation and binary gates (`PASS` / `FAIL`). Never write Jira, Confluence, or PR prose inside pipeline runs.
+
+| Skill | Stage / Gate |
+|:---|:---|
+| `pipe-planner` | Stage 1 — Read-only discovery, log triage, parent coverage, contracts (`01-spec.json`) |
+| `pipe-implementor` | Stage 2 — Spec-driven Red-then-Green TDD inside `allowed_*_paths` (>=90% coverage) |
+| `pipe-integrator` | Stage 3 — Frozen prod code; full build, integration tests, migrations & wire contracts |
+| `pipe-securator` | Stage 4 — Read-only adversarial audit (RBAC, PII, SQLi/XSS, concurrency races, N+1) + `tree_hash` lock |
+
+### Reference Cartridges & Workflow Skills (on demand)
 
 | Skill | Load when |
 |:---|:---|
-| `sdlc-discovery` | Mapping existing architecture or tracing a bug through logs and code |
-| `sdlc-architect` | Defining interfaces, DTOs and contracts before implementing |
-| `sdlc-qa-engineer` | Designing the test plan / writing failing tests (TDD red) |
-| `sdlc-developer-backend` | Implementing Java/Spring (TDD green) |
-| `sdlc-developer-frontend` | Implementing Vue/TypeScript (TDD green) |
-| `sdlc-security-gate` | Auditing a diff for auth, RBAC, PII and secrets |
-| `sdlc-code-reviewer-backend` | Backend clean-code, concurrency/race guards and SOLID review |
-| `sdlc-code-reviewer-frontend` | Frontend review — types, lifecycle, accessibility |
-| `sdlc-dba` | Schema changes, migrations, query performance |
-| `sdlc-observability` | Logging, tracing, metrics, alerting |
+| `ref-java-spring` | Java 25 / Spring Boot conventions, `AtomicGuard`, MDC cleanup, AssertJ |
+| `ref-vue-ts` | Vue / TypeScript typing, `onUnmounted` cleanup, WCAG AA, surgical formatting |
+| `ref-dba-sql` | Schema design, idempotent Liquibase migrations + rollback, N+1, indexes |
+| `ref-observability` | SLF4J + MDC, distributed tracing, Micrometer metrics, alerting runbooks |
+| `java-version-management` | Managing JDK versions with `jenv` |
 | `ticket-definition` | Breaking a shell ticket into implementable Jira tasks |
 | `teammate-comments` | Writing paste-ready replies for PRs, Confluence, Jira or Slack |
 | `commit-message` | Formatting any git commit message (`Problem:` + `Solution:` bullets + `Jira ticket:`) |
 
-The reviewer, security, DBA and observability skills emit checkbox-style reports. Those
-checkboxes are governed by the Verification Protocol above: run the command, paste the output.
-
 > **Retired 2026-08-14** — `sdlc-pipeline-router`, `sdlc-product-owner`, `sdlc-pr-description`,
 > `sdlc-tech-writer`, `sdlc-release-ops` and `sdlc-comms` were archived
-> (see `docs/retired-pipeline.md` in the harness repo for why). Do not reintroduce a
-> phase pipeline that drafts ticket or PR text ahead of verification.
+> (see `docs/retired-pipeline.md` in the harness repo for why). Never generate Jira, Confluence, or PR prose ahead of verification.
 
 ---
 
@@ -153,8 +158,9 @@ task touches their domain. Never create `.agents/skills/` in a repo.
 - **Never commit agent internals** to project repos: `.agents/`, `.claude/`, `.gemini/`, or `SKILL.md` files
   (the harness repo `araucaria-skills` is the one place they are versioned)
 - **Security review is not optional** — audit the diff before every PR, on every work type.
-  With the pipeline gone nothing triggers it automatically: load `sdlc-security-gate` yourself,
-  and its report must cite real findings, not checked boxes
+  In pipeline mode, `pipe-securator` + `verify-gate securator` enforce a binary `PASS`/`FAIL`
+  audit locked to the exact workspace `tree_hash`. Outside the pipeline, audit auth, RBAC, PII,
+  concurrency guards, and injection risks with verified `file:line` findings before committing.
 
 ---
 
