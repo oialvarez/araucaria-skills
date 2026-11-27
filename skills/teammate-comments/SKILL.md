@@ -42,6 +42,20 @@ language, no code blocks, tables over prose), commit messages (`commit-message`)
 - Don't explain what the reader already knows from the doc they wrote. Don't recap the
   question. Don't add a closing summary or an offer ("let me know if…").
 
+## PR review comments (reviewing someone else's PR)
+
+- Only functional changes: behavior, correctness, ACs, tests. Nothing about rebases, stacked or
+  duplicate commits, PR title or description.
+- Never ask the author to go check, confirm or coordinate something ("please confirm on Dev").
+  A doubt gets verified first, or it stays out of the comment.
+- At most three lines, one per type, in this order. Drop a line when it has nothing to say:
+  1. Kudos: one good thing. No summary of what the PR does.
+  2. "Blocker:" what has to change before merge.
+  3. "Optional:" every non-blocking suggestion, together in one line. Say "Optional", not
+     "Nits", so the author knows it can wait.
+- Plain English only: name the behavior ("the order detail endpoint logs the full link"), not
+  the file, line, class or annotation. This overrides the one `file:line` allowance above.
+
 ## Voice
 
 First person, contractions, opinions stated as opinions ("I'd skip the script"). Short
