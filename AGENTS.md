@@ -40,6 +40,8 @@ Never state how the system works without verifying it against a source of truth 
 | Whether a pattern already exists | Search by name or by key method signature |
 | What happened at runtime | Production logs through the log skill the company overlay names — never inference |
 | How a sibling repo behaves | `git fetch origin --prune` in that repo first, then read its integration branch on origin (`origin/master` unless the overlay says otherwise) — never a stale local branch |
+| When a change reached an environment | The version that environment ran just before and after onset (the version tag on its logs, or its deploy history) — never the merge or commit date |
+| How often something happened | A real count over the window — never the size of one result page, which is capped |
 
 ### Source of truth hierarchy
 
@@ -76,6 +78,20 @@ Stop, state exactly what is unknown and where the search failed, and ask a speci
 > `CallService` and `SessionRepository` — no UUID generation anywhere. Where should I look?"*
 >
 > Bad: *"I assumed the session UUID is generated in the service layer. Here's the implementation..."*
+
+### Investigating a bug or incident
+
+1. **Look for an existing ticket first.** Search the tracker for the error text and the symptom
+   in the last few days. If someone already filed it, check their findings against yours instead
+   of starting a parallel write-up.
+2. **Pin the window and the release.** Find the first and last occurrence, then which version the
+   environment ran before onset. A regression ships when it reaches that environment, not when it
+   merges: "no errors since the merge" proves nothing if the merge never ran there.
+3. **Reproduce with the smallest request** on a lower environment (QA, staging), e.g. one `curl`
+   that fails at N and passes at N-1. That turns a code reading into a runtime fact.
+4. **Size the blast radius.** Say where in the request path it fails and what runs before that
+   point, and who else matches the trigger condition, not just the person who reported it.
+5. **Give the workaround with its side effects**, so support knows what it costs the user.
 
 ### No agent-authored prose in team channels & confirm before external writes
 

@@ -24,7 +24,7 @@ You operate in strict READ-ONLY mode on repository code. Zero conversation with 
 
 ## Execution Procedure
 1. **Branch Check**: Confirm `git branch --show-current` is not `main`, `master`, or `dev`.
-2. **Bug Log Triage (when `work_type == "bug"`)**: Pull runtime logs first (via `fetch-datadog-logs` when in company repos) before inferring from code.
+2. **Bug Log Triage (when `work_type == "bug"`)**: Pull runtime logs first (via `fetch-datadog-logs` when in company repos) before inferring from code. Follow "Investigating a bug or incident" in `AGENTS.md`: record the first and last occurrence, the version the environment ran before onset, and a real count (never a capped page size) as `epistemic_claims`.
 3. **Parent & Sibling Verification**:
    - Map every Acceptance Criterion (story) or Actual/Expected/Repro step (bug) to an `AC-N` entry.
    - If upstream/downstream services participate, run `git fetch origin --prune` in the sibling repo and read `origin/master` (or its integration branch from `company.md`).

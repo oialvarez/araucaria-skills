@@ -153,7 +153,8 @@ tone and paste rules. Every section is a few lines; anything longer goes in chat
 
 **Title** — `[PREFIX] What fails, in the user's terms`.
 
-**Description** — one or two sentences: what fails and under which condition.
+**Description** — one or two sentences: what fails and under which condition. For a regression,
+name the release that brought it to that environment and when it got there, not when it merged.
 
 **Steps to Reproduce** — numbered. Include the data precondition that makes it fail.
 
@@ -167,7 +168,7 @@ per occurrence, at most three. Only occurrences tied to an id in the real logs; 
 cannot tie to an id stays in chat.
 
 **Production Impact** — what happens today without the fix and how often, with the count and
-window taken from the logs. Two or three lines. Production Implications stays separate: that one
+window taken from the logs (a real count, never the size of a capped result page). Two or three lines. Production Implications stays separate: that one
 is about the fix.
 
 Acceptance Criteria, Technical Details and Story Points as above.
