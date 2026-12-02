@@ -27,7 +27,8 @@ Jira ticket: <JIRA-BASE-URL>/browse/<JIRA-KEY>
 `<JIRA-BASE-URL>` and the project's key prefixes come from the company overlay
 (`~/.gemini/config/company.md`). If it has none, ask once.
 
-Then the `Co-Authored-By` trailer the harness requires, after the Jira line.
+Then the `Co-Authored-By` trailer the harness requires, after the Jira line. The trailer lives in
+the commit body only, never in a PR description, PR comment, Jira, Confluence or Slack.
 
 ## Committing
 
@@ -39,7 +40,10 @@ Then the `Co-Authored-By` trailer the harness requires, after the Jira line.
   its permissions or `chmod`.
 - One commit per story: amend, then `git push --force-with-lease=<branch>:<old sha>`. Push only
   when the user asks. Stage only your files, never `.agents/`, `.claude/`, `.gemini/` or `SKILL.md`.
-- `gh` is fine for PRs, CI runs and `gh workflow run CI --ref <branch>`. Create a PR with `gh pr create` only when the user asks, with the commit title and body as the PR title and body.
+- `gh` is fine for PRs, CI runs and `gh workflow run CI --ref <branch>`. Create a PR with `gh pr create` only when the user asks, with the commit title and body as the PR title and body, minus
+  the `Co-Authored-By` trailer: the body ends at the `Jira ticket:` line
+  (`git log -1 --format=%b | sed '/^Co-Authored-By:/d'`, then trim trailing blank lines). Check the
+  posted body with `gh pr view --json body` and remove the trailer if it got through.
 
 ## Rules
 
