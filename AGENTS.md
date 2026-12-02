@@ -161,6 +161,14 @@ task touches their domain. Never create `.agents/skills/` in a repo.
   In pipeline mode, `pipe-securator` + `verify-gate securator` enforce a binary `PASS`/`FAIL`
   audit locked to the exact workspace `tree_hash`. Outside the pipeline, audit auth, RBAC, PII,
   concurrency guards, and injection risks with verified `file:line` findings before committing.
+- **Reviews judge the diff against the story, not against invented requirements** — this applies to
+  `/code-review`, `/simplify`, `pipe-securator` and any review you run. The story (ACs, Out of
+  Scope, Regression Area, the sub-task's Technical details) is the spec. Report real defects: bugs,
+  obvious races, broken ACs, security holes. A behavior change the story itself causes is not a
+  finding; mention it in one line for the user to decide. Never propose or apply a fix that touches
+  what the story's Out of Scope excludes, and never widen the change beyond the story to "fix" a
+  finding. Before reporting, check each finding against the ACs and Out of Scope; drop it if the
+  story asks for that behavior.
 
 ---
 
