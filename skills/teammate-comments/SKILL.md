@@ -44,6 +44,9 @@ language, no code blocks, tables over prose), commit messages (`commit-message`)
 
 ## PR review comments (reviewing someone else's PR)
 
+These rules are for the top-level review comment. What to look for, inline line-anchored
+comments and suggestion blocks come from `pr-review`.
+
 - Only functional changes: behavior, correctness, ACs, tests. Nothing about rebases, stacked or
   duplicate commits, PR title or description.
 - Never ask the author to go check, confirm or coordinate something ("please confirm on Dev").

@@ -148,6 +148,7 @@ strict role isolation and binary gates (`PASS` / `FAIL`). Never write Jira, Conf
 | `java-version-management` | Managing JDK versions with `jenv` |
 | `ticket-definition` | Breaking a shell ticket into implementable Jira tasks |
 | `teammate-comments` | Writing paste-ready replies for PRs, Confluence, Jira or Slack |
+| `pr-review` | Reviewing a PR or your own branch: `/code-review` plus runtime, diff-shrinking, consumer and docs passes, suggestions tested before posting |
 | `commit-message` | Formatting any git commit message (`Problem:` + `Solution:` bullets + `Jira ticket:`) |
 
 > **Retired 2026-08-14** — `sdlc-pipeline-router`, `sdlc-product-owner`, `sdlc-pr-description`,
@@ -178,7 +179,8 @@ task touches their domain. Never create `.agents/skills/` in a repo.
   audit locked to the exact workspace `tree_hash`. Outside the pipeline, audit auth, RBAC, PII,
   concurrency guards, and injection risks with verified `file:line` findings before committing.
 - **Reviews judge the diff against the story, not against invented requirements** — this applies to
-  `/code-review`, `/simplify`, `pipe-securator` and any review you run. The story (ACs, Out of
+  `/code-review`, `/simplify`, `pr-review`, `pipe-securator` and any review you run. A request to
+  review a PR or a branch loads `pr-review`, which runs `/code-review` as its first pass. The story (ACs, Out of
   Scope, Regression Area, the sub-task's Technical details) is the spec. Report real defects: bugs,
   obvious races, broken ACs, security holes. A behavior change the story itself causes is not a
   finding; mention it in one line for the user to decide. Never propose or apply a fix that touches
