@@ -80,15 +80,16 @@ is_cmd_tool = tool in {"run_command", "Bash"}
 
 # 1. Global universal guards (always active, even without an active pipeline)
 if is_cmd_tool and cmd:
-    push_protected = re.compile(
-        r"\bgit\s+push\b.*(\bmain\b|\bmaster\b|:main\b|:master\b|refs/heads/(main|master))"
-    )
-    if push_protected.search(cmd):
-        deny("Direct git push to main/master is forbidden by global policy.")
     # The session cwd is often another repo, so also honour a command that runs git in the harness
     # repo explicitly: cd <path>/araucaria-skills ... or git -C <path>/araucaria-skills ...
     targets_harness = re.search(r"(\bcd\s+|\bgit\s+-C\s+)[\"]?\S*/araucaria-skills/?[\"]?(\s|&&|;|$)", cmd)
     is_harness_repo = os.path.basename(repo) == "araucaria-skills" or bool(targets_harness)
+    push_protected = re.compile(
+        r"\bgit\s+push\b.*(\bmain\b|\bmaster\b|:main\b|:master\b|refs/heads/(main|master))"
+    )
+    # araucaria-skills is a solo repo: its main takes direct pushes
+    if push_protected.search(cmd) and not is_harness_repo:
+        deny("Direct git push to main/master is forbidden by global policy.")
     bad_stage_pat = r"\bgit\s+add\b.*(\.agents|\.gemini)" if is_harness_repo else r"\bgit\s+add\b.*(\.agents|\.claude|\.gemini|SKILL\.md)"
     if re.search(bad_stage_pat, cmd):
         deny("Staging agent internals (.agents/, .claude/, .gemini/, SKILL.md) is forbidden.")
