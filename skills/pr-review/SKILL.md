@@ -33,12 +33,26 @@ it. This skill adds those passes and decides how findings are delivered.
 ## Passes
 
 1. **Correctness.** Run `/code-review` on the diff. Keep only findings that survive the story check.
-2. **Runtime.** If the branch is deployed (a PR deploys to the lower environments), pull that
+   Then check what the sweep tends to miss:
+   - A single-item call turned into a loop (`findOne(...).ifPresent(x)` to `findAll(...).forEach(x)`):
+     does handling one item change state the next items still read? A cancel that frees a worker
+     and offers it the next queued item can pick a sibling still in the list, and the stale list
+     entry then undoes it. Remove or lock the whole set first, then act on each.
+   - An `equals` chain replaced by a collection lookup: `Set.of`, `List.of` and `Map.of` throw on
+     `contains(null)`, where `X.equals(null)` was false. Check whether the field is nullable (the
+     column's migration, not the entity).
+2. **Sibling paths.** For each guard the diff adds, find the parallel flows that write the same
+   table or state (team and transfer requests in one queue, the websocket request and the
+   event-driven one) and check they get the same guard, or that the diff says why not. Then ask
+   what happens when two siblings are active at once: every lookup that expects one row by the
+   shared key (`findOne*`, `getOne*` by conversation, session) breaks when both are present. A
+   rule for the mix (allow both, decline one) is a product decision: ask, do not pick.
+3. **Runtime.** If the branch is deployed (a PR deploys to the lower environments), pull that
    environment's logs since the branch's first build: new errors and warnings from the classes,
    jobs and queues the diff adds. Lower environments often share state between every image
    deployed there (scheduler tables, queues, caches), so an image without the new code can trip
    over state the new code wrote. Count the occurrences and give the dates.
-3. **Shrink the diff.** For each new piece, ask whether something already does it:
+4. **Shrink the diff.** For each new piece, ask whether something already does it:
    - Dead code: a new method whose only caller is a test. Remove the method, its implementation
      and the test line.
    - Duplicated blocks that differ only in a few calls: one private method that takes those calls
@@ -51,10 +65,10 @@ it. This skill adds those passes and decides how findings are delivered.
    - Boilerplate the framework already provides (a hand-written constructor only to wrap a bean),
      interfaces with one implementation for internal helpers when the repo allows impl-only.
      These are style: mark them Optional, and accept "kept consistent with the existing code".
-4. **Consumers of what the diff emits.** For new log fields, metrics, monitors and config, open
+5. **Consumers of what the diff emits.** For new log fields, metrics, monitors and config, open
    whatever reads them (log parser rules, metric filters, dashboards, the client) and check each
    emitted value parses there as written.
-5. **Docs and config in the diff.**
+6. **Docs and config in the diff.**
    - Every factual claim in an ADR or README holds today (instance count, defaults, who calls what).
    - A doc table that repeats config files will drift: keep one source. Every file the doc or
      config references is in the diff; run `git check-ignore -v` on any that is missing, an ignore
@@ -63,7 +77,7 @@ it. This skill adds those passes and decides how findings are delivered.
      PR description says.
    - Alert thresholds compared against the real baseline rate from logs. A critical level at the
      daily baseline pages every day.
-6. **Questions.** Only what you could not verify yourself (why this exception type, why this
+7. **Questions.** Only what you could not verify yourself (why this exception type, why this
    threshold). A doubt you can settle with a search is settled, not asked.
 
 ## Verify suggestions before anyone sees them

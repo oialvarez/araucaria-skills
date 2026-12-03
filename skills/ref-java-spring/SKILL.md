@@ -15,6 +15,7 @@ description: >-
 - **Java 25**: Verify with `java --version` (`jenv`). Use `record` for immutable DTOs/value objects, `sealed` for closed hierarchies, pattern matching `switch`, text blocks (`"""`), and virtual threads where I/O-bound.
 - **Imports**: Explicit imports only (`java.*` -> `jakarta.*` -> `org.*` -> `com.*` -> project). Zero wildcard imports, zero unused imports, zero inline FQNs.
 - **Clean Methods**: Keep methods <= 20 lines and cognitive complexity <= 15; prefer early returns/guard clauses, constructor injection (never mutable `@Autowired` fields), and zero commented-out code or unticketed `TODO PROJ-1234:` markers.
+- **Null-safe membership**: `Set.of`, `List.of` and `Map.of` throw `NullPointerException` on `contains(null)`. For enum sets use `EnumSet.of`, which returns false. Replacing a `CONST.equals(value)` chain with a set lookup must keep the null case false; check the column's migration for nullability.
 - **Javadocs**: Omit boilerplate Javadoc on DTOs, entities, records, and exceptions; document business intent on non-trivial public service methods.
 
 ## 2. Layering & Caller Context
@@ -26,6 +27,7 @@ description: >-
 ## 3. Concurrency & State Guards
 - **Atomic Transitions**: Use `AtomicGuard` or conditional `@Modifying` `UPDATE ... WHERE id = :id AND status = :expectedStatus` queries and inspect the affected row count (`0` means contested). Never load-then-`.save()` concurrently mutated entities; never use `synchronized` on Spring beans.
 - **NULL-Row Trap**: `col IN (...)` and `col <> X` evaluate false on `NULL`. If a column can start `NULL` on insert, write `col IS NULL OR ...` and test freshly inserted rows.
+- **One-Row Invariants**: A `findOne*` / `getOne*` by a shared key (session, conversation) throws once a second row exists. Before relying on one, list every writer that can insert a row for that key, including sibling flows sharing the table and event-driven paths outside the websocket lock, and guard creation for all of them.
 - **All-Writers Audit**: Verify every service and scheduled job writing the same state column applies the guard consistently.
 - **Async Failure Paths**: If a catch block resets work to a waiting status before throwing in `@Async` or an MQ listener, ensure a re-dispatch path exists so items do not strand.
 
