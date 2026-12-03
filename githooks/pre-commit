@@ -1,0 +1,14 @@
+#!/bin/sh
+# Every commit in araucaria-skills is authored and committed as Oscar's personal identity,
+# whichever client makes it (Claude Code, a terminal, Antigravity). pre-push checks the same
+# thing again, since a commit made with hooks off skips this one.
+expected="oialvarez@gmail.com"
+
+for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+    email=$(git var "$ident" | sed -n 's/.*<\(.*\)>.*/\1/p')
+    if [ "$email" != "$expected" ]; then
+        echo "araucaria-skills: $ident is <$email>, expected <$expected>." >&2
+        echo "Run: git config --local user.email $expected" >&2
+        exit 1
+    fi
+done

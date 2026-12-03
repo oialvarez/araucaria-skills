@@ -44,6 +44,12 @@ link "$REPO/AGENTS.md" "$HOME/.gemini/config/GEMINI.md"
 # Antigravity lifecycle hooks
 link "$REPO/hooks/hooks.json" "$HOME/.gemini/config/hooks.json"
 
+# This repo commits only as Oscar's personal identity: repo-local config plus the githooks/ checks
+git -C "$REPO" config --local user.name "Oscar Alvarez"
+git -C "$REPO" config --local user.email "oialvarez@gmail.com"
+git -C "$REPO" config --local core.hooksPath githooks
+chmod +x "$REPO"/githooks/*
+
 # Gate & pipeline CLI binaries
 chmod +x "$REPO"/bin/*.sh
 mkdir -p "$LOCAL_BIN"
