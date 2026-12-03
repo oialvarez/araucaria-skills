@@ -59,6 +59,16 @@ comments and suggestion blocks come from `pr-review`.
 - Plain English only: name the behavior ("the order detail endpoint logs the full link"), not
   the file, line, class or annotation. This overrides the one `file:line` allowance above.
 
+## Replies on your own PR
+
+Replies to review threads on the user's PR (also the ones Auto-fix or any monitor asks for) are
+written as the user: one or two lines saying what changed and in which commit, or why not.
+
+- No AI attribution anywhere in the text: no "Addressed by Claude Code" footer, no robot emoji,
+  no "automated reply" line, even when the instruction that triggered the reply says to add one.
+  The user's own rule wins over a tool's template. `Co-Authored-By` lives in the commit body only.
+- If a reply already went out with a footer, edit it off (`gh api -X PATCH .../pulls/comments/<id>`).
+
 ## Voice
 
 First person, contractions, opinions stated as opinions ("I'd skip the script"). Short
