@@ -108,15 +108,17 @@ paste the command output instead.
 
 ## Engineering & Workflow Skills (on demand)
 
-Skills come in two layers, merged in one folder, `~/.gemini/config/skills/`, which Claude reads
+Skills come in three layers, merged in one folder, `~/.gemini/config/skills/`, which Claude reads
 through the symlink `~/.claude/skills` and Antigravity through `~/.gemini/antigravity/skills`:
 
 - **Portable** skills (this table) live in `~/workspace/araucaria-skills/skills/` and are
   symlinked into the merged folder by `install.sh`. Edit them there and commit.
-- **Company** skills are real folders in the merged folder, listed in the company overlay.
+- **Company business** skills (what a business term means, its rules, how each system names it)
+  live in the business-skills folder the company overlay names, symlinked into the merged folder.
+- **Company technical** skills are real folders in the merged folder, listed in the company overlay.
 
-A new skill goes in the repo if it would still be useful at another company, and in the merged
-folder otherwise. Pure Markdown, identical in Claude and Gemini. Load one when the work calls for it.
+Before creating or moving a skill, load `skill-placement`: it searches for an existing one and
+picks the layer. Pure Markdown, identical in Claude and Gemini. Load one when the work calls for it.
 **There is no dispatcher, no mandatory phase sequence, and no automatic chaining between them.**
 
 > **Repo Convention Precedence**: When a repository has its own `CLAUDE.md` or `AGENTS.md` (including
@@ -150,6 +152,7 @@ strict role isolation and binary gates (`PASS` / `FAIL`). Never write Jira, Conf
 | `teammate-comments` | Writing paste-ready replies for PRs, Confluence, Jira or Slack |
 | `pr-review` | Reviewing a PR or your own branch: `/code-review` plus runtime, diff-shrinking, consumer and docs passes, suggestions tested before posting |
 | `commit-message` | Formatting any git commit message (`Problem:` + `Solution:` bullets + `Jira ticket:`) |
+| `skill-placement` | Creating, saving, moving or updating a skill: find an existing one, pick the layer, register and link it |
 
 > **Retired 2026-08-14** — `sdlc-pipeline-router`, `sdlc-product-owner`, `sdlc-pr-description`,
 > `sdlc-tech-writer`, `sdlc-release-ops` and `sdlc-comms` were archived
@@ -168,7 +171,7 @@ task touches their domain. Never create `.agents/skills/` in a repo.
 
 ## Universal Rules
 
-- **Never push directly to `master` or `main`** — use feature branches + PRs always (branch from the integration branch the overlay names, if any)
+- **Never push directly to `master` or `main`** — use feature branches + PRs always (branch from the integration branch the overlay names, if any), **except** solo personal repositories under `~/workspace/alviel/` and `~/workspace/araucaria-skills` which take direct pushes to `main`
 - **Commit & push flow**: Always follow `commit-message` (`<JIRA-KEY>: <Imperative summary>`, `Problem:` paragraph, `Solution:` bullets, `Jira ticket:` URL, one commit per story via amend, hooks off so Prettier never reformats existing files; offer push only; `gh` is fine for PRs, CI runs and `gh workflow run`; create a PR with `gh pr create` only when asked, with the commit text as the body)
 - **Auto-fix on every PR**: in the Claude Code desktop app, right after creating a PR (or when a session gets bound to one you opened), turn on Auto-fix for it (`ccd_pr` `set_monitor`, `auto_fix` + `address_comments`) without asking. Fixes are amended into the story's single commit and pushed with `--force-with-lease`
 - **Test coverage**: 90% minimum on all new code

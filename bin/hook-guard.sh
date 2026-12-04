@@ -79,17 +79,30 @@ is_write_tool = tool in {"write_file", "edit_file", "Write", "Edit", "MultiEdit"
 is_cmd_tool = tool in {"run_command", "Bash"}
 
 # 1. Global universal guards (always active, even without an active pipeline)
+def resolve_git_push_dir(prefix: str, fallback_cwd: str) -> str:
+    cur_dir = os.path.realpath(fallback_cwd)
+    for m in re.finditer(r"(?:^|[;&|]+)\s*cd\s+([^\s;&|]+)|\bgit\s+-C\s+([^\s;&|]+)", prefix):
+        raw_target = (m.group(1) or m.group(2) or "").strip("\"\x27")
+        if not raw_target:
+            continue
+        expanded = os.path.expanduser(os.path.expandvars(raw_target))
+        cur_dir = os.path.realpath(expanded if os.path.isabs(expanded) else os.path.join(cur_dir, expanded))
+    return cur_dir
+
 if is_cmd_tool and cmd:
     # The session cwd is often another repo, so also honour a command that runs git in the harness
     # repo explicitly: cd <path>/araucaria-skills ... or git -C <path>/araucaria-skills ...
     targets_harness = re.search(r"(\bcd\s+|\bgit\s+-C\s+)[\"]?\S*/araucaria-skills/?[\"]?(\s|&&|;|$)", cmd)
     is_harness_repo = os.path.basename(repo) == "araucaria-skills" or bool(targets_harness)
-    push_protected = re.compile(
-        r"\bgit\s+push\b.*(\bmain\b|\bmaster\b|:main\b|:master\b|refs/heads/(main|master))"
-    )
-    # araucaria-skills is a solo repo: its main takes direct pushes
-    if push_protected.search(cmd) and not is_harness_repo:
-        deny("Direct git push to main/master is forbidden by global policy.")
+    alviel_root = os.path.realpath(os.path.expanduser("~/workspace/alviel"))
+    protected_ref = re.compile(r"(\bmain\b|\bmaster\b|:main\b|:master\b|refs/heads/(main|master))")
+    # araucaria-skills and solo repos under ~/workspace/alviel take direct pushes to main/master
+    for seg_match in re.finditer(r"\bgit\b[^;&|]*\bpush\b[^;&|]*", cmd):
+        if protected_ref.search(seg_match.group(0)):
+            push_dir = resolve_git_push_dir(cmd[:seg_match.end()], cwd)
+            is_alviel_push = push_dir == alviel_root or push_dir.startswith(alviel_root + os.sep)
+            if not (is_harness_repo or is_alviel_push):
+                deny("Direct git push to main/master is forbidden by global policy.")
     bad_stage_pat = r"\bgit\s+add\b.*(\.agents|\.gemini)" if is_harness_repo else r"\bgit\s+add\b.*(\.agents|\.claude|\.gemini|SKILL\.md)"
     if re.search(bad_stage_pat, cmd):
         deny("Staging agent internals (.agents/, .claude/, .gemini/, SKILL.md) is forbidden.")
